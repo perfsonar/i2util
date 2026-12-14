@@ -1,44 +1,18 @@
 #
-# Makefile for unibuild top-level directory
+# Makefile for owamp top-level directory
 #
 
-default: build
+default: croak
 
 
-BUILD_LOG=unibuild-log
-UNIBUILD_REPO=unibuild-repo
+%:
+	@echo
+	@echo As of 5.3.0, I2util is now built as part of the owamp
+	@echo repository.  No further development or builds should be
+	@echo done from here.
+	@echo
+	@false
 
-ifdef START
-UNIBUILD_OPTS += --start $(START)
-endif
-ifdef STOP
-UNIBUILD_OPTS += --stop $(STOP)
-endif
-ifdef RELEASE
-UNIBUILD_OPTS += --release
-endif
-
-# The shell command below does the equivalent of BASH's pipefail
-# within the confines of POSIX.
-# Source: https://unix.stackexchange.com/a/70675/15184
-build:
-	rm -rf $(BUILD_LOG) $(UNIBUILD_REPO)
-	((( \
-	(unibuild build $(UNIBUILD_OPTS); echo $$? >&3) \
-	| tee $(BUILD_LOG) >&4) 3>&1) \
-	| (read XS; exit $$XS) \
-	) 4>&1
-TO_CLEAN += $(BUILD_LOG)
-
-
-uninstall:
-	unibuild make --reverse $@
-
-fresh: uninstall build
 
 clean:
-	unibuild make $(UNIBUILD_OPTS) clean
-	unibuild clean
-	$(MAKE) -C docs $@
-	rm -rf $(TO_CLEAN)
 	find . -name '*~' | xargs rm -f
